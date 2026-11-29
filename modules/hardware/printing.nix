@@ -4,7 +4,6 @@
   # CUPS(Common Unix Printing System) 활성화하여 프린터 지원
   services.printing = {
     enable = true;
-    drivers = [ pkgs.samsung-unified-linux-driver ];
 
     # IPP Everywhere/AirPrint 프린터를 자동 검색하여 드라이버리스 큐 생성
     browsed.enable = true;
@@ -16,10 +15,7 @@
   # SANE(Scanner Access Now Easy) 활성화하여 스캐너 지원
   hardware.sane = {
     enable = true;
-    extraBackends = [ 
-      pkgs.samsung-unified-linux-driver 
-      pkgs.sane-airscan
-    ];
+    extraBackends = [ pkgs.sane-airscan ];
   };
 
   # 네트워크 프린터 및 스캐너 자동 검색을 위한 Avahi 및 mDNS 설정
