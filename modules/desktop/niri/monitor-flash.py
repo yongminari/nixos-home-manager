@@ -233,10 +233,12 @@ class MonitorFlash(Gtk.Application):
     duration_us = DURATION_US
 
     def __init__(self, effect, preview=None, demo=False, *, track_focus=True,
-                 window_open=False, window_close=False):
+                 window_open=False, window_close=False, inactive_film=False):
         super().__init__(application_id="local.niri.MonitorFlash", flags=Gio.ApplicationFlags.NON_UNIQUE)
         self.focus_tracker = FocusTracker() if track_focus else None
         self.window_tracker = WindowLifecycleTracker() if window_open or window_close else None
+        self.inactive_film = inactive_film
+        self.film_windows = {}
         self.window_open_enabled = window_open
         self.window_close_enabled = window_close
         self.window = None
@@ -260,6 +262,9 @@ class MonitorFlash(Gtk.Application):
             self.preview_effects = iter(EFFECTS if self.demo else (self.effect,))
             self.next_preview()
             return
+        if self.inactive_film:
+            self.monitors = Gdk.Display.get_default().get_monitors()
+            self.monitors.connect("items-changed", self.sync_film)
         self.reader = subprocess.Popen(
             ["niri", "msg", "--json", "event-stream"], stdout=subprocess.PIPE, text=True
         )
@@ -302,12 +307,17 @@ class MonitorFlash(Gtk.Application):
         if self.window is not None:
             self.window.destroy()
             self.window = None
+        for window in self.film_windows.values():
+            window.destroy()
+        self.film_windows.clear()
         if self.reader is not None:
             self.reader.terminate()
             self.reader.wait(timeout=2)
 
     def handle_event(self, event):
         output = self.focus_tracker.update(event) if self.focus_tracker is not None else None
+        if self.inactive_film and ("WorkspacesChanged" in event or output is not None):
+            self.sync_film()
         window_output = self.window_tracker.update(event) if self.window_tracker is not None else None
         if window_output is not None and "WindowClosed" in event:
             if self.window_close_enabled:
@@ -366,6 +376,45 @@ class MonitorFlash(Gtk.Application):
             GLib.timeout_add(self.duration_us // 1000 + 650, self.next_preview)
         return GLib.SOURCE_REMOVE
 
+    def overlay_window(self, monitor, namespace):
+        window = Gtk.Window(application=self)
+        window.add_css_class("monitor-flash")
+        window.set_can_focus(False)
+        LayerShell.init_for_window(window)
+        LayerShell.set_namespace(window, namespace)
+        LayerShell.set_monitor(window, monitor)
+        LayerShell.set_layer(window, LayerShell.Layer.OVERLAY)
+        LayerShell.set_keyboard_mode(window, LayerShell.KeyboardMode.NONE)
+        LayerShell.set_exclusive_zone(window, -1)
+        # Anchor all four sides so the shader covers the entire monitor.
+        for edge in (LayerShell.Edge.TOP, LayerShell.Edge.BOTTOM, LayerShell.Edge.LEFT, LayerShell.Edge.RIGHT):
+            LayerShell.set_anchor(window, edge, True)
+        # 입력 영역을 비워 뒤쪽 창으로 마우스 입력이 그대로 전달되게 합니다.
+        window.connect("realize", lambda w: w.get_surface().set_input_region(cairo.Region()))
+        return window
+
+    def sync_film(self, *_args):
+        focused = self.focus_tracker.output
+        monitors = {m.get_connector(): m for m in self.monitors}
+        targets = set(monitors) - {focused, None} if focused in monitors and focused else set()
+        for name in self.film_windows.keys() - targets:
+            self.film_windows.pop(name).destroy()
+        for name in targets - self.film_windows.keys():
+            window = self.overlay_window(monitors[name], "niri-inactive-film")
+            self.film_windows[name] = window
+            area = EffectArea("inactive-film", self.render_failed)
+            window.set_child(area)
+            start = GLib.get_monotonic_time()
+
+            def advance(area=area, start=start):
+                area.progress = (GLib.get_monotonic_time() - start) / 1_000_000
+                area.queue_render()
+                return GLib.SOURCE_CONTINUE
+
+            timer = GLib.timeout_add(83, advance)
+            window.connect("unrealize", lambda _window, timer=timer: GLib.source_remove(timer))
+            window.present()
+
     def show_effect(self, output, effect, picture=None, reverse=False):
         monitors = Gdk.Display.get_default().get_monitors()
         monitor = next(
@@ -379,21 +428,8 @@ class MonitorFlash(Gtk.Application):
         if self.window is not None:
             self.window.destroy()
 
-        window = Gtk.Window(application=self)
+        window = self.overlay_window(monitor, "niri-monitor-flash")
         self.window = window
-        window.add_css_class("monitor-flash")
-        window.set_can_focus(False)
-        LayerShell.init_for_window(window)
-        LayerShell.set_namespace(window, "niri-monitor-flash")
-        LayerShell.set_monitor(window, monitor)
-        LayerShell.set_layer(window, LayerShell.Layer.OVERLAY)
-        LayerShell.set_keyboard_mode(window, LayerShell.KeyboardMode.NONE)
-        LayerShell.set_exclusive_zone(window, -1)
-        # Anchor all four sides so the shader covers the newly focused monitor.
-        for edge in (LayerShell.Edge.TOP, LayerShell.Edge.BOTTOM, LayerShell.Edge.LEFT, LayerShell.Edge.RIGHT):
-            LayerShell.set_anchor(window, edge, True)
-        # 입력 영역을 비워 뒤쪽 창으로 마우스 입력이 그대로 전달되게 합니다.
-        window.connect("realize", lambda w: w.get_surface().set_input_region(cairo.Region()))
         if effect == "screen-ripple":
             area = ImageEffectArea(picture, Path(__file__).with_name("screen-drop.glsl"),
                                    self.render_failed, texture_limit=16384)
@@ -443,7 +479,7 @@ if __name__ == "__main__":
         except (subprocess.CalledProcessError, ValueError, KeyError, TypeError) as error:
             parser.exit(1, f"현재 모니터를 확인할 수 없습니다: {error}\n")
     app = MonitorFlash(
-        args.effect, args.preview, args.demo,
+        args.effect, args.preview, args.demo, inactive_film=True,
         window_open=os.environ.get("NIRI_WINDOW_OPEN_EFFECT", "1") == "1",
         window_close=os.environ.get("NIRI_WINDOW_CLOSE_EFFECT", "1") == "1",
     )
