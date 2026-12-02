@@ -134,6 +134,13 @@ binds {
     Alt+Print { screenshot-window; }
     Shift+Print { spawn "sh" "-c" "grim -g \"$(slurp)\" - | swappy -f -"; }
 
+    // 화면 녹화
+    Mod+Ctrl+1 repeat=false hotkey-overlay-title="모든 모니터 녹화" { spawn "screen-record" "all"; }
+    Mod+Ctrl+2 repeat=false hotkey-overlay-title="현재 모니터 녹화" { spawn "screen-record" "monitor"; }
+    Mod+Ctrl+3 repeat=false hotkey-overlay-title="현재 창 녹화" { spawn "screen-record" "window"; }
+    Mod+Ctrl+4 repeat=false hotkey-overlay-title="선택 영역 녹화" { spawn "screen-record" "region"; }
+    Mod+Ctrl+5 repeat=false hotkey-overlay-title="녹화 종료 및 저장" { spawn "screen-record" "stop"; }
+
     // Wallhaven 무작위 배경화면 가져오기
     Mod+Shift+W { spawn "fetch-wallhaven"; }
 

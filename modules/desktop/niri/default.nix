@@ -178,6 +178,7 @@ in
     niri
     niri-toggle-floating
     niri-output-toggle
+    (import ./screen-record.nix { inherit pkgs lib; })
     xwayland-satellite
   ];
 
