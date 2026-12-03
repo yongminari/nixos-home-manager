@@ -6,6 +6,7 @@
     obsidian
     geeqie
     loupe
+    mpv
     libreoffice
     spotify
   ];
@@ -75,6 +76,8 @@
     enable = true;
     defaultApplications = {
       "application/pdf" = [ "sioyek.desktop" ];
+      "video/matroska" = [ "mpv.desktop" ];
+      "video/x-matroska" = [ "mpv.desktop" ];
       "image/png" = [ "org.gnome.Loupe.desktop" ];
       "image/jpeg" = [ "org.gnome.Loupe.desktop" ];
       "image/webp" = [ "org.gnome.Loupe.desktop" ];
