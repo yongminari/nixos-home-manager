@@ -91,6 +91,6 @@ in
 
   # GPU 모니터링 및 개발용 유틸리티 (AMD + NVIDIA 동시 모니터링 가능)
   environment.systemPackages = with pkgs; [
-    nvtopPackages.full
+    nvtop
   ];
 }
