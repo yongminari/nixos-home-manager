@@ -53,7 +53,6 @@
       hostNames = [
         "galaxy-book"
         "ai-x1-pro"
-        "nxtp-office-desktop"
       ];
       mkNixosConfiguration = hostName:
         nixpkgs.lib.nixosSystem {
@@ -86,7 +85,7 @@
     in {
       checks.${system} = import ./checks {
         inherit self hostNames username;
-        pkgs = self.nixosConfigurations.nxtp-office-desktop.pkgs;
+        pkgs = self.nixosConfigurations.${builtins.head hostNames}.pkgs;
       };
 
       # NixOS 시스템 설정 (sudo nixos-rebuild switch --flake .#galaxy-book)

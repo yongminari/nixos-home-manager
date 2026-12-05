@@ -30,10 +30,10 @@
 
 ## 모듈별 미사용 코드 점검
 
-각 체크박스는 해당 파일과 그 파일에서 연결하는 스크립트·설정의 점검 완료를 뜻합니다. 삭제 여부는 별도로 결정합니다. 52개 파일 점검을 완료했습니다. 회차별 근거는 [HANDOFF](../HANDOFF.md#모듈별-미사용-코드-점검)에서 확인합니다.
+각 체크박스는 해당 파일과 그 파일에서 연결하는 스크립트·설정의 점검 완료를 뜻합니다. 삭제 여부는 별도로 결정합니다. 아래 파일의 점검을 완료했습니다. 회차별 근거는 [HANDOFF](../HANDOFF.md#모듈별-미사용-코드-점검)에서 확인합니다.
 
 - 각 회차에는 한 파일에서 후보를 찾고 저장소 전체에서 호출 경로를 확인합니다. 단축키, systemd, 수동 CLI, 동적으로 읽는 파일과 테스트도 포함합니다.
-- 호스트 조건이 있으면 세 호스트의 최종 설정을 비교합니다. 현재 비활성인 선택 기능과 플러그인 분리용 셰이더는 보존합니다.
+- 호스트 조건이 있으면 두 호스트의 최종 설정을 비교합니다. 현재 비활성인 선택 기능과 플러그인 분리용 셰이더는 보존합니다.
 - 점검 후 아래 항목을 체크하고 HANDOFF에 대상, 후보와 근거, 검증 결과, 다음 파일을 기록합니다. 실제 코드를 변경한 회차에는 관련 체크와 빌드 결과도 남깁니다.
 
 ### Niri
@@ -105,9 +105,6 @@
 - [x] [hosts/galaxy-book/configuration.nix](../hosts/galaxy-book/configuration.nix)
 - [x] [hosts/galaxy-book/hardware-configuration.nix](../hosts/galaxy-book/hardware-configuration.nix)
 - [x] [hosts/galaxy-book/home.nix](../hosts/galaxy-book/home.nix)
-- [x] [hosts/nxtp-office-desktop/configuration.nix](../hosts/nxtp-office-desktop/configuration.nix)
-- [x] [hosts/nxtp-office-desktop/hardware-configuration.nix](../hosts/nxtp-office-desktop/hardware-configuration.nix)
-- [x] [hosts/nxtp-office-desktop/home.nix](../hosts/nxtp-office-desktop/home.nix)
 
 ### 진입점과 검증
 

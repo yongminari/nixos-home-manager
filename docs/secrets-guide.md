@@ -30,7 +30,7 @@ nix-shell -p sops --run "sops -e -i secrets/secrets.yaml"
 기존의 자동 접속 방식에서 **수동 토글 방식**으로 변경되었습니다.
 
 ### 터미널 명령어 (Alias)
-세 호스트의 Zsh에 공통으로 등록되며, `vpn-on`과 `vpn-off`의 대상 서비스는 `galaxy-book`과 `ai-x1-pro`에 있습니다.
+두 호스트의 Zsh에 공통으로 등록되며, `vpn-on`과 `vpn-off`의 대상 서비스는 `galaxy-book`과 `ai-x1-pro`에 있습니다.
 
 *   `vpn-on` — VPN 연결 시작 (`sudo systemctl start wg-quick-wg0`)
 *   `vpn-off` — VPN 연결 해제 (`sudo systemctl stop wg-quick-wg0`)

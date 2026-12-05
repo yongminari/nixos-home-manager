@@ -85,7 +85,7 @@ sudo nixos-rebuild switch --flake .#<hostname>
 ---
 ## 검증 및 복구
 
-- `nix flake check --no-update-lock-file`: 세 호스트의 NixOS·독립 Home Manager 평가, 생성된 Niri 설정, 터치패드 초기화·상태 보존, 셸 스크립트를 검사합니다.
+- `nix flake check --no-update-lock-file`: 두 호스트의 NixOS·독립 Home Manager 평가, 생성된 Niri 설정, 터치패드 초기화·상태 보존, 셸 스크립트를 검사합니다.
 - `nh home build .` / `nh os build .`: 현재 호스트의 실제 빌드를 검증합니다. 설정을 적용하지 않습니다.
 - 사용자 변경과 시스템 변경의 적용·롤백 범위: [docs/nh.md](docs/nh.md)
 - 새 설치에서의 비밀키·데이터 복구: [docs/secrets-guide.md](docs/secrets-guide.md)

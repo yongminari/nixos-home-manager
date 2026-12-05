@@ -77,7 +77,7 @@ builtins.listToAttrs (map (hostName: {
 
   starship-profile-switch = pkgs.runCommand "starship-profile-switch" {
     nativeBuildInputs = [ pkgs.bash pkgs.zsh pkgs.nushell ];
-    starshipPackage = self.homeConfigurations."${username}@nxtp-office-desktop".config.programs.starship.package;
+    starshipPackage = self.homeConfigurations."${username}@${builtins.head hostNames}".config.programs.starship.package;
     originalStarship = pkgs.starship;
   } ''
     bash ${./starship-profile-switch.sh}

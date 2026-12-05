@@ -69,7 +69,7 @@ nh os switch ~/nixos-home-manager
 nh home switch ~/nixos-home-manager
 ```
 
-현재 기기의 `hostname`은 `flake.nix`에 정의된 `galaxy-book`, `ai-x1-pro`, `nxtp-office-desktop` 중 하나여야 합니다. 다른 호스트의 시스템 설정은 해당 호스트에서 전환하고, 현재 호스트에서는 평가만 수행하세요.
+현재 기기의 `hostname`은 `flake.nix`에 정의된 `galaxy-book`, `ai-x1-pro` 중 하나여야 합니다. 다른 호스트의 시스템 설정은 해당 호스트에서 전환하고, 현재 호스트에서는 평가만 수행하세요.
 
 ```bash
 nh os build ~/nixos-home-manager#ai-x1-pro
