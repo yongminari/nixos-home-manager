@@ -23,8 +23,10 @@ vec4 crt_color(vec3 coords_geo, vec3 size_geo, float power) {
     float back = beam_time - 1.0;
     float beam = 1.0 + 2.5 * back * back * back + 1.5 * back * back;
     float picture = smoothstep(0.38, 1.0, power);
+    // Grow the dot into a 20 px thick horizontal beam.
+    float beam_half_height = mix(1.0, 10.0, smoothstep(0.0, 1.0, beam_time));
     vec2 extent = vec2(mix(min(2.0, size.x * 0.5), size.x * 0.5, beam),
-                       mix(min(1.0, size.y * 0.5), size.y * 0.5, picture));
+                       mix(min(beam_half_height, size.y * 0.5), size.y * 0.5, picture));
     vec2 source = pixel / max(extent * 2.0, vec2(1.0)) + 0.5;
     vec4 color = vec4(0.0);
     if (all(greaterThanEqual(source, vec2(0.0)))
