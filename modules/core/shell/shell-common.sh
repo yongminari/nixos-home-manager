@@ -70,7 +70,8 @@ if [[ $- == *i* && ( "$TERM" == "xterm-ghostty" || "$TERM" == "xterm-kitty" ) &&
   && ! is_ssh && ! is_vscode && command -v zellij &>/dev/null; then
   parent_proc=$(ps -p $PPID -o comm= 2>/dev/null)
   if [[ "$parent_proc" != "zellij" ]]; then
-    zellij
+    # 자동 시작한 세션은 창을 닫을 때 종료합니다. 명시적인 Detach는 그대로 동작합니다.
+    zellij options --on-force-close quit
   fi
 fi
 
