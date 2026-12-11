@@ -145,7 +145,8 @@ class ImageEffectArea(EffectArea):
             GL.glUseProgram(self.program)
             GL.glUniform1i(GL.glGetUniformLocation(self.program, "wallpaper"), 0)
             GL.glUniform2f(GL.glGetUniformLocation(self.program, "image_size"), width, height)
-            GL.glUniform2f(GL.glGetUniformLocation(self.program, "direction"), *self.direction)
+            self.direction_location = GL.glGetUniformLocation(self.program, "direction")
+            self.applied_direction = None
             GL.glUseProgram(0)
         except Exception as error:
             self.on_error(error)
@@ -154,6 +155,10 @@ class ImageEffectArea(EffectArea):
 
     def render_effect(self, area, context):
         if self.texture is not None:
+            if self.applied_direction != self.direction:
+                GL.glUseProgram(self.program)
+                GL.glUniform2f(self.direction_location, *self.direction)
+                self.applied_direction = self.direction
             GL.glActiveTexture(GL.GL_TEXTURE0)
             GL.glBindTexture(GL.GL_TEXTURE_2D, self.texture)
         return super().render_effect(area, context)

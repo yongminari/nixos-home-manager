@@ -166,20 +166,17 @@ class WorkspaceWarp(MonitorFlash):
             return GLib.SOURCE_REMOVE
         active = set(self.tracker.active)
         for key in list(self.warp_surfaces):
-            if key[0] not in active or wallpapers.get(key[0]) != key[1:4]:
+            if key[0] not in active or wallpapers.get(key[0]) != key[1:]:
                 self.warp_surfaces.pop(key)[0].destroy()
         for output in list(self.wallpapers):
             if output not in active or wallpapers.get(output) is None:
                 del self.wallpapers[output]
-        direction = self.direction
         for output, identity in wallpapers.items():
             if output not in active or identity is None:
                 continue
             if self.wallpapers.get(output) != identity:
                 self.wallpapers[output] = identity
-                for self.direction in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-                    self.flash(output, "warp", prepare=True)
-        self.direction = direction
+                self.flash(output, "warp", prepare=True)
         if self.refresh_again:
             self.refresh_again = False
             self.refresh_wallpapers()
@@ -220,23 +217,23 @@ class WorkspaceWarp(MonitorFlash):
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             print(f"workspace-warp: skipping transition: {error}", file=sys.stderr)
             return
-        cache_key = (output, *identity, self.direction)
+        cache_key = (output, *identity)
         cached = self.warp_surfaces.get(cache_key) if reuse_surface else None
         if not prepare and self.window is not None:
             self.window.destroy()
             self.window = None
-        # 준비된 상하좌우 효과는 투명한 상태로 보관해 이미지/GL 초기화를 반복하지 않습니다.
-        for key, (saved_window, saved_area, saved_state) in list(self.warp_surfaces.items()):
-            if prepare:
-                continue
-            saved_state["start"] = None
-            saved_area.progress = 1.0
-            saved_area.queue_render()
-            if key[0] == output and key[1:4] != cache_key[1:4]:
-                saved_window.destroy()
-                del self.warp_surfaces[key]
+        # 출력마다 한 레이어를 재사용하고 진행 중인 다른 효과만 지웁니다.
+        if not prepare:
+            for surface in self.warp_surfaces.values():
+                if surface is cached:
+                    continue
+                _, saved_area, saved_state = surface
+                if saved_state["running"]:
+                    saved_area.progress = 1.0
+                    saved_area.queue_render()
         if cached is not None:
-            window, area, state = cached
+            _, area, state = cached
+            area.direction = self.direction
             state["start"] = None
             area.progress = 0.0
             if not state["running"]:
