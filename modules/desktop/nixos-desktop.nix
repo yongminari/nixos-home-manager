@@ -1,9 +1,26 @@
-{ pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 {
   # --- [1. Desktop Environment (GNOME & Niri)] ---
   services.xserver.enable = true;
   services.displayManager.gdm.enable = true;
+  # 이전 GDM greeter UID 배치만 로그인 화면이 시작되기 전에 한 번 정정합니다.
+  systemd.services.gdm-greeter-uid-migration = lib.mkIf
+    (map (name: config.users.users.${name}.uid or null)
+      [ "gdm-greeter" "gdm-greeter-2" "gdm-greeter-3" "gdm-greeter-4" "gdm-greeter-5" ]
+      == [ 60578 60579 60580 60581 60582 ]) {
+    description = "Migrate legacy GDM greeter UIDs";
+    wantedBy = [ "display-manager.service" ];
+    before = [ "display-manager.service" ];
+    restartIfChanged = false;
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+    };
+    path = [ pkgs.gawk pkgs.shadow pkgs.systemd ];
+    script = builtins.readFile ./migrate-gdm-greeter-uids.sh;
+  };
+
   services.desktopManager.gnome.enable = true;
   services.xserver.xkb = { layout = "us"; variant = ""; };
 
