@@ -22,8 +22,6 @@ from PIL import Image, ImageOps
 
 DURATION_US = 1_000_000
 EFFECTS = ("screen-ripple", "splatter", "fire", "aurora")
-EDGE_EFFECTS = ("edge-left", "edge-right")
-CAPTURE_EFFECTS = ("screen-ripple", *EDGE_EFFECTS)
 SHADER_DIR = Path(__file__).with_name("monitor-effects")
 
 VERTEX_SHADER = """#version 300 es
@@ -280,7 +278,7 @@ class MonitorFlash(Gtk.Application):
             print(f"Preview: {effect}", flush=True)
             self.flash(self.preview, effect)
             # Capture is asynchronous; its preview timer starts after it arrives.
-            if effect not in CAPTURE_EFFECTS:
+            if effect != "screen-ripple":
                 GLib.timeout_add(self.duration_us // 1000 + 650, self.next_preview)
         return GLib.SOURCE_REMOVE
 
@@ -331,25 +329,6 @@ class MonitorFlash(Gtk.Application):
             self.flash(output)
         return GLib.SOURCE_REMOVE
 
-    def enable_edge_feedback(self):
-        self.set_flags(Gio.ApplicationFlags.DEFAULT_FLAGS)
-        self.last_edge = None
-        action = Gio.SimpleAction.new("column-edge", GLib.VariantType.new("s"))
-        action.connect("activate", self.column_edge)
-        self.add_action(action)
-
-    def column_edge(self, _action, parameter):
-        side = parameter.get_string()
-        output = self.focus_tracker.output
-        if not output or side not in ("left", "right"):
-            return
-        now = GLib.get_monotonic_time()
-        previous = self.last_edge
-        self.last_edge = (output, side, now)
-        if previous and previous[:2] == (output, side) and now - previous[2] < 700_000:
-            return
-        self.flash(output, "edge-" + side)
-
     def flash(self, output, effect=None, reverse=False):
         effect = effect or self.effect
         self.capture_sequence += 1
@@ -357,15 +336,14 @@ class MonitorFlash(Gtk.Application):
         if self.window is not None:
             self.window.destroy()
             self.window = None
-        self.duration_us = {"edge-left": 450_000, "edge-right": 450_000,
-                            "screen-ripple": 500_000}.get(effect, DURATION_US)
-        if effect in CAPTURE_EFFECTS:
+        self.duration_us = {"screen-ripple": 500_000}.get(effect, DURATION_US)
+        if effect == "screen-ripple":
             # Let the compositor remove our old overlay before taking a new image.
-            GLib.timeout_add(50, self.capture_screen, output, sequence, effect, reverse)
+            GLib.timeout_add(50, self.capture_screen, output, sequence, reverse)
         else:
             self.show_effect(output, effect)
 
-    def capture_screen(self, output, sequence, effect, reverse=False):
+    def capture_screen(self, output, sequence, reverse=False):
         if sequence != self.capture_sequence:
             return GLib.SOURCE_REMOVE
 
@@ -376,14 +354,14 @@ class MonitorFlash(Gtk.Application):
                     ["grim", "-t", "ppm", "-o", output, "-"],
                     stderr=subprocess.PIPE, timeout=2,
                 )
-                GLib.idle_add(self.capture_ready, output, sequence, picture, None, effect, reverse)
+                GLib.idle_add(self.capture_ready, output, sequence, picture, None, reverse)
             except (OSError, subprocess.SubprocessError) as error:
-                GLib.idle_add(self.capture_ready, output, sequence, None, str(error), effect, reverse)
+                GLib.idle_add(self.capture_ready, output, sequence, None, str(error), reverse)
 
         threading.Thread(target=capture, daemon=True).start()
         return GLib.SOURCE_REMOVE
 
-    def capture_ready(self, output, sequence, picture, error, effect, reverse=False):
+    def capture_ready(self, output, sequence, picture, error, reverse=False):
         # A newer event wins even if an older capture finishes last.
         if sequence != self.capture_sequence:
             return GLib.SOURCE_REMOVE
@@ -393,7 +371,7 @@ class MonitorFlash(Gtk.Application):
             else:
                 print(f"monitor-flash: skipping screen capture: {error}", file=sys.stderr)
             return GLib.SOURCE_REMOVE
-        self.show_effect(output, effect, BytesIO(picture), reverse=reverse)
+        self.show_effect(output, "screen-ripple", BytesIO(picture), reverse=reverse)
         if self.preview is not None:
             GLib.timeout_add(self.duration_us // 1000 + 650, self.next_preview)
         return GLib.SOURCE_REMOVE
@@ -452,10 +430,9 @@ class MonitorFlash(Gtk.Application):
 
         window = self.overlay_window(monitor, "niri-monitor-flash")
         self.window = window
-        if effect in CAPTURE_EFFECTS:
-            direction = {"edge-left": (-1, 0), "edge-right": (1, 0)}.get(effect, (0, 0))
+        if effect == "screen-ripple":
             area = ImageEffectArea(picture, Path(__file__).with_name("screen-drop.glsl"),
-                                   self.render_failed, direction=direction, texture_limit=16384)
+                                   self.render_failed, texture_limit=16384)
         else:
             area = EffectArea(effect, self.render_failed)
         area.progress = 1.0 if reverse else 0.0
@@ -486,7 +463,7 @@ if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--effect", choices=(*EFFECTS, *EDGE_EFFECTS),
+    parser.add_argument("--effect", choices=EFFECTS,
                         default=os.environ.get("NIRI_MONITOR_EFFECT", "screen-ripple"))
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--preview", nargs="?", const="", metavar="OUTPUT",
@@ -506,7 +483,5 @@ if __name__ == "__main__":
         window_open=os.environ.get("NIRI_WINDOW_OPEN_EFFECT", "1") == "1",
         window_close=os.environ.get("NIRI_WINDOW_CLOSE_EFFECT", "1") == "1",
     )
-    if args.preview is None and not args.demo:
-        app.enable_edge_feedback()
     status = app.run([sys.argv[0]])
     sys.exit(1 if app.failed else status)

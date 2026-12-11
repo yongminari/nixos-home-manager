@@ -3,24 +3,6 @@
 let
   cfg = config.local.desktop.monitorFlash;
   python = pkgs.python3.withPackages (ps: [ ps.pygobject3 ps.pycairo ps.pyopengl ps.numpy ps.pillow ]);
-  focusColumn = pkgs.writeShellApplication {
-    name = "niri-focus-column";
-    runtimeInputs = [ pkgs.niri pkgs.jq pkgs.glib ];
-    text = ''
-      case "$1" in
-        left|right) ;;
-        *) exit 2 ;;
-      esac
-      before=$(niri msg --json focused-window)
-      niri msg action "focus-column-$1"
-      if niri msg --json focused-window | jq -e --argjson before "$before" '
-        . != null and .is_floating == false and .layout.pos_in_scrolling_layout != null
-        and .id == $before.id and .workspace_id == $before.workspace_id
-      ' >/dev/null; then
-        gapplication action local.niri.MonitorFlash column-edge "'$1'"
-      fi
-    '';
-  };
   monitorFlash = pkgs.stdenvNoCC.mkDerivation {
     pname = "niri-monitor-flash";
     version = "2.0";
@@ -74,7 +56,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    home.packages = [ monitorFlash focusColumn ];
+    home.packages = [ monitorFlash ];
 
     # Niri 세션에서 모니터 이동과 창 열기/닫기를 감지합니다.
     systemd.user.services.niri-monitor-flash = {

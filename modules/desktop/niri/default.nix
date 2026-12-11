@@ -336,14 +336,7 @@ in
   '';
 
   xdg.configFile."niri/binds.kdl".text = lib.replaceStrings
-    ([ "Mod+Q { close-window; }" ] ++ lib.optionals currentHost.monitorFlash.enable [
-      "Mod+H     { focus-column-left; }"
-      "Mod+L     { focus-column-right; }"
-    ])
-    ([ (if currentHost.adaptiveGenieClose then ''Mod+Q { spawn "niri-adaptive-close"; }'' else "Mod+Q { close-window; }") ]
-      ++ lib.optionals currentHost.monitorFlash.enable [
-        ''Mod+H     { spawn "niri-focus-column" "left"; }''
-        ''Mod+L     { spawn "niri-focus-column" "right"; }''
-      ])
+    [ "Mod+Q { close-window; }" ]
+    [ (if currentHost.adaptiveGenieClose then ''Mod+Q { spawn "niri-adaptive-close"; }'' else "Mod+Q { close-window; }") ]
     (builtins.readFile ./binds.kdl);
 }
