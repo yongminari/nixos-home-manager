@@ -1,6 +1,34 @@
 { pkgs, ... }:
 
+let
+  # NVIDIA eGPU 장애 진단 중에는 Spotify의 Chromium GPU 가속을 끕니다.
+  spotify = pkgs.writeShellScript "spotify" ''
+    exec ${pkgs.spotify}/bin/spotify --disable-gpu "$@"
+  '';
+in
 {
+  home.file.".local/bin/spotify".source = spotify;
+  xdg.dataFile."applications/spotify.desktop".source = pkgs.runCommand "spotify.desktop" { } ''
+    substitute ${pkgs.spotify}/share/applications/spotify.desktop "$out" \
+      --replace-fail "TryExec=spotify" "TryExec=${spotify}" \
+      --replace-fail "Exec=spotify %U" "Exec=${spotify} %U"
+  '';
+
+  # 드라이버와 같은 버전의 nvidia-smi로 조회만 하고 장애 직전 상태를 저널에 남깁니다.
+  systemd.user.services.nvidia-gpu-log = {
+    Unit = {
+      Description = "Log NVIDIA eGPU telemetry every 15 seconds";
+      PartOf = [ "graphical-session.target" ];
+    };
+    Service = {
+      ExecStart = "${pkgs.coreutils}/bin/stdbuf -oL /run/current-system/sw/bin/nvidia-smi -i 00000000:C5:00.0 --query-gpu=temperature.gpu,power.draw,clocks.gr,clocks.mem,utilization.gpu,memory.used,pstate,pcie.link.gen.current,pcie.link.width.current --format=csv --loop=15";
+      Restart = "always";
+      RestartSec = "30s";
+      StandardOutput = "journal";
+    };
+    Install.WantedBy = [ "graphical-session.target" ];
+  };
+
   # 컨트롤센터·런처 등 바 이외 Noctalia UI의 호스트별 배율입니다.
   programs.noctalia.settings.accessibility.ui_scale = 1.5;
 
