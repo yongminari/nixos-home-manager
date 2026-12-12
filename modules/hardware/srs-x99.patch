@@ -1,0 +1,15 @@
+--- a/stream.c
++++ b/stream.c
+@@ -1160,2 +1160,10 @@
+-		if (snd_usb_apply_interface_quirk(chip, iface_no, altno))
+-			continue;
++		/* Sony SRS-X99 exposes 16, 24 and 32 significant bits as
++		 * S32_LE at identical rates. Keep alt 3 and native S16_LE.
++		 */
++		if (chip->usb_id == USB_ID(0x054c, 0x0899) &&
++		    iface_no == 1 && stream == SNDRV_PCM_STREAM_PLAYBACK &&
++		    (altno == 1 || altno == 2))
++			continue;
++
++		if (snd_usb_apply_interface_quirk(chip, iface_no, altno))
++			continue;

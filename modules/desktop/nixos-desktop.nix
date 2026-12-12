@@ -1,6 +1,8 @@
 { config, lib, pkgs, ... }:
 
 {
+  imports = [ ../hardware/srs-x99.nix ];
+
   # --- [1. Desktop Environment (GNOME & Niri)] ---
   services.xserver.enable = true;
   services.displayManager.gdm.enable = true;

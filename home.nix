@@ -29,6 +29,7 @@
     ./modules/desktop/niri
     ./modules/desktop/hypridle.nix
     ./modules/desktop/gui-apps.nix
+    ./modules/desktop/audio.nix
     ./modules/desktop/ghostty.nix
     ./modules/desktop/kitty.nix
     ./modules/desktop/swappy.nix
