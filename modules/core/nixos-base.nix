@@ -82,6 +82,7 @@
 
   # --- [5. System Policy] ---
   nixpkgs.config.allowUnfree = true;
+  nixpkgs.config.android_sdk.accept_license = true;
   nix.settings.experimental-features = ["nix-command" "flakes"];
   # 개인 관리 계정의 Nix 작업 편의를 위해 관리자 수준의 신뢰 권한을 유지합니다.
   # 사용자 결정: 현재 방식으로 사용하고 보안 요구가 바뀌면 sudo 정책과 함께 재검토합니다.
