@@ -42,8 +42,8 @@
       # 창 닫을 때 확인 비활성화
       confirm_os_window_close = 0;
       
-      # 클립보드 제어 허용
-      clipboard_control = "write-clipboard write-primary read-clipboard read-primary";
+      # 클립보드와 Primary Selection 쓰기는 허용하고 읽기는 사용자에게 확인합니다.
+      clipboard_control = "write-clipboard write-primary read-clipboard-ask read-primary-ask";
     };
     extraConfig = ''
       # 모든 기본 단축키 비활성화

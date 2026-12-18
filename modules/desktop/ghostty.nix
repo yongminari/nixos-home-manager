@@ -9,7 +9,7 @@
 
     # [Ghostty 설정] - Nix 속성 세트 방식으로 정의
     settings = {
-      # SSH 접속 시 원격 서버에 terminfo를 자동으로 주입하기 위해 xterm-ghostty 사용
+      # 원격 terminfo 설치는 공통 셸 래퍼에서 ghostty +ssh로 처리합니다.
       term = "xterm-ghostty";
       command = "${pkgs.zsh}/bin/zsh";
       
@@ -64,10 +64,11 @@
 
       # [Shell Integration]
       shell-integration = "detect";
-      shell-integration-features = "no-cursor,ssh-terminfo";
+      # Ghostty의 SSH 통합이 공통 ssh 함수를 덮어쓰지 않도록 합니다.
+      shell-integration-features = "no-cursor";
 
       # [Clipboard]
-      clipboard-read = "allow";
+      clipboard-read = "ask";
       clipboard-write = "allow";
 
       # [Keybinds] - 요청하신 특정 단축키 비활성화
@@ -79,6 +80,10 @@
         "shift+arrow_up=unbind"
         "shift+arrow_down=unbind"
 
+        # [프롬프트 이동] - Zellij로 전달
+        "ctrl+shift+arrow_up=unbind"
+        "ctrl+shift+arrow_down=unbind"
+
         # [탭 관리]
         "ctrl+shift+t=unbind"
         "ctrl+shift+w=unbind"
@@ -88,6 +93,8 @@
         "ctrl+shift+arrow_right=unbind"
         "ctrl+page_up=unbind"
         "ctrl+page_down=unbind"
+        "ctrl+shift+page_up=unbind"
+        "ctrl+shift+page_down=unbind"
 
         # [특정 번호 탭 이동]
         "alt+1=unbind"
