@@ -45,11 +45,12 @@
           move_right: Some(( code: Char('l'), modifiers: "")),
           move_up: Some(( code: Char('k'), modifiers: "")),
           move_down: Some(( code: Char('j'), modifiers: "")),
-          
-          stash_open: Some(( code: Char('S'), modifiers: "")),
-          status_reset_item: Some(( code: Char('U'), modifiers: "SHIFT")),
-          main_tabs_next: Some(( code: Char('l'), modifiers: "CONTROL")),
-          main_tabs_prev: Some(( code: Char('h'), modifiers: "CONTROL")),
+
+          // Shift+S는 커밋 목록의 체크아웃이 먼저 처리합니다.
+          stash_open: Some(( code: Char('l'), modifiers: "")),
+          // 변경 폐기와 마지막 커밋 취소는 기본값 Shift+D, Shift+U로 구분합니다.
+          tab_toggle: Some(( code: Char('l'), modifiers: "CONTROL")),
+          tab_toggle_reverse: Some(( code: Char('h'), modifiers: "CONTROL")),
 
           open_help: Some(( code: Char('?'), modifiers: "")),
       )

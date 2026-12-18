@@ -1,6 +1,31 @@
 # System Review Handoff
 
-최종 갱신: 2026-11-25. 완료 항목은 제목만 유지하고, 상세 이력은 Git에서 확인합니다.
+2026-12-18에 갱신했습니다. 이전 변경 이력은 Git에서 확인합니다.
+
+## 2026-12-18 · 셸·편집기·데스크톱 도구 10개 항목
+
+`ai-x1-pro`에서 확인한 버전입니다. 기존 SSH 세션과 사용자 클립보드를 건드리지 않도록 임시 홈, 가상 터미널, 임시 Git 저장소를 사용했습니다.
+
+| 항목과 공식 릴리스 | 확인한 동작과 조치 |
+|---|---|
+| [Zellij 0.46.1](https://github.com/zellij-org/zellij/releases/tag/v0.46.1) | 로컬·원격 KDL 파일 모두 설정 검사를 통과했습니다. `Ctrl+Shift+H` 잠금 중에는 `Alt+N`이 창을 만들지 않고 해제하면 다시 만듭니다. 모의 OSC 52 쓰기는 전달되고 읽기 요청은 외부로 전달되지 않았습니다. [바 플러그인 태그 갱신 안내](docs/nh.md#zellij-바-플러그인-업데이트)를 수정했습니다. |
+| [Neovim 0.13.0](https://github.com/neovim/neovim/releases/tag/v0.13.0) | 투명 배경에서도 Ayu 글자색과 맞춤법 밑줄이 남습니다. 들여쓰기 쿼리가 있는 언어만 Tree-sitter를 사용해 들여씁니다. `nil_ls` 재연결로 늘어나던 강조 이벤트 중복을 제거했습니다. 모의 SSH에서 `p`와 `"+p`는 기존처럼 내부 레지스터를 사용합니다. |
+| [Zsh 5.9.2](https://sourceforge.net/projects/zsh/files/) · [Patina 1.12.0](https://github.com/michel-kraemer/zsh-patina/releases/tag/1.12.0) | SSH 초기화에서 기존 NixOS terminfo 검색 경로를 보존합니다. Bash에도 적용했습니다. Patina 자체 진단과 Zsh의 자동 제안·완성·방향키 바인딩을 확인했습니다. |
+| [Starship 1.28.0](https://github.com/starship/starship/releases/tag/v1.28.0) | Bash·Zsh·Nushell 모두 로컬에서는 LOCAL, 모의 원격에서는 SSH 프롬프트가 표시됩니다. 현재 테마와 프로필 교체 대응을 유지합니다. |
+| [Atuin 18.28.0](https://github.com/atuinsh/atuin/releases/tag/v18.28.0) | Atuin은 `Ctrl+R`로만 호출합니다. Zsh의 위·아래 방향키는 입력한 문자열이 포함된 명령을 검색하도록 유지했습니다. |
+| [Yazi 26.9.1](https://github.com/sxyazi/yazi/releases/tag/v26.9.1) | `WAYLAND_DISPLAY`가 없을 때 `y`를 누르면 실패하던 `wl-copy` 호출을 건너뛰고 Yazi 내부 복사만 실행합니다. 공백·한글·`#`을 포함한 파일 URI와 Markdown 미리보기를 확인했습니다. |
+| [Nushell 0.117.0](https://github.com/nushell/nushell/releases/tag/0.117.0) | 없는 프로필 경로를 제거하고 기존 PATH 순서를 보존합니다. `SSH_CONNECTION`만 있어도 원격 프롬프트·Zellij·SSH 래퍼가 일치합니다. Home Manager의 Carapace 연동으로 `g sta`에서 `status`를 완성합니다. |
+| [LazyGit 0.68.0](https://github.com/jesseduffield/lazygit/releases/tag/v0.68.0) · [GitUI 0.28.1](https://github.com/gitui-org/gitui/releases/tag/v0.28.1) | LazyGit의 로그 그래프를 유지합니다. GitUI에서 인식하지 않던 설정을 [지원되는 탭 키 이름](https://github.com/gitui-org/gitui/blob/v0.28.1/src/keys/key_list.rs)으로 교체했습니다. 이전·다음 탭은 `Ctrl+H`·`Ctrl+L`로 이동합니다. Zellij에서는 `1`~`5` 또는 잠금 모드를 사용합니다. Stashes 상세 보기는 [공식 Vim 키맵](https://github.com/gitui-org/gitui/blob/v0.28.1/vim_style_key_config.ron)의 `l`입니다. `Shift+S`는 체크아웃에 사용됩니다. |
+| [Niri 26.04](https://github.com/niri-wm/niri/releases/tag/v26.04) | `Mod+V`와 `Shift+Print`에서 선택을 취소하면 각각 클립보드 쓰기와 캡처를 건너뜁니다. 터치패드 토글은 스크립트가 설치되는 노트북에서만 등록합니다. `niri-cheat`의 키 안내도 수정했습니다. |
+| [Noctalia 5.8.0](https://github.com/noctalia-dev/noctalia/releases/tag/v5.8.0) | 두 호스트의 TOML과 현재 기기의 병합 설정이 유효합니다. 실행 중 바뀌는 배경화면과 로그인 상자 상태를 보존했습니다. 배경화면 동기화 서비스와 Wallhaven 타이머가 활성 상태입니다. |
+
+### 검증 범위
+
+GitUI Status 탭에서 `Shift+U`가 목록에 따라 변경 폐기 또는 마지막 커밋 취소를 열었습니다. [GitUI 기본 키](https://github.com/gitui-org/gitui/blob/v0.28.1/src/keys/key_list.rs)에 맞춰 작업 트리 변경 폐기는 `Shift+D`, 마지막 커밋 취소는 `Shift+U`로 분리했습니다. 임시 저장소에서 각 확인창을 취소한 뒤 파일 내용과 스테이징 상태, HEAD가 그대로인지 확인했습니다.
+
+두 호스트의 독립·통합 Home Manager 설정과 빌드 산출물을 비교했습니다. `ai-x1-pro`에서만 사용자 환경을 적용했습니다. `galaxy-book`의 터치패드와 실제 SSH 서버는 직접 시험하지 않았습니다. [Flake 검사](checks/default.nix)에 셸의 SSH 분기와 자동완성, Neovim 회귀 검사, 양쪽 호스트의 Zellij·Noctalia 검증을 추가했습니다.
+
+**다음 패키지 갱신 시** Neovim에서 `:checkhealth vim.deprecated vim.lsp`를 다시 확인합니다. 현재 Bufferline, ToggleTerm, LuaSnip, git-conflict 내부에서 구형 API 호출 경고가 발생하며, LSP 설정에는 기본 감지 목록에 없는 복합 파일 형식 경고가 있습니다. 경고를 숨기거나 플러그인을 제거하지 않았습니다.
 
 ## 모듈별 미사용 코드 점검
 

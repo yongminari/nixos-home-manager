@@ -332,6 +332,7 @@ in
     ${lib.optionalString isLaptop ''
     // 랩탑 전용 입력 설정 (터치패드)
     include "touchpad-control.kdl"
+    ${builtins.readFile ./touchpad-binds.kdl}
     ''}
   '';
 

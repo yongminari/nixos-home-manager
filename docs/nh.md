@@ -38,14 +38,14 @@ nh search <package-name>
 zellij-update
 ```
 
-최신 정식 릴리스 정보를 가져오도록 `zellij-rounded-bars` Flake 입력만 갱신하고,
-현재 호스트에 `nh home switch`를 실행합니다. 버전이나 해시를 직접 수정할 필요가
-없으며, 배포된 WASM 파일을 내려받으므로 Zellij나 Rust 플러그인을 로컬에서
-컴파일하지 않습니다. 변경된 `flake.lock`은 저장소에 커밋할 수 있습니다.
+`zellij-update`는 `zellij-rounded-bars` 입력만 갱신한 뒤 현재 호스트에
+`nh home switch`를 실행합니다. 이 입력은 [flake.nix](../flake.nix)에서 릴리스 태그로
+고정하므로 전체 `nix flake update`를 실행해도 새 태그로 자동 전환되지 않습니다.
 
-일반 `hms`는 잠금 파일에 기록된 버전을 사용합니다. 전체 `nix flake update`에도
-이 플러그인 입력의 갱신이 포함됩니다. 적용 후 새 Zellij 세션을 시작해야 하며,
-새 플러그인 경로에 대한 권한 확인이 다시 나타날 수 있습니다.
+새 버전을 적용하려면 먼저 `flake.nix`의 해당 입력 URL 끝에 있는 태그를 바꾸고
+`zellij-update`를 실행합니다. 배포된 WASM 파일을 사용하며, 변경된 `flake.nix`와
+`flake.lock`을 함께 커밋합니다. 새 Zellij 세션에서 플러그인 권한 확인이 다시
+나타날 수 있습니다. 일반 `hms`는 잠금 파일에 기록된 버전을 사용합니다.
 
 ### 3. 시스템 청소 (Clean)
 오래된 빌드 세대(Generations)를 삭제하여 디스크 용량을 확보합니다.

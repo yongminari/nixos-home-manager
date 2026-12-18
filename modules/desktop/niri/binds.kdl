@@ -5,7 +5,10 @@ binds {
     // 실행
     Mod+Return { spawn "kitty" "--single-instance"; }
     Mod+Space { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
-    Mod+V { spawn "ghostty" "--class=com.mitchellh.ghostty.floating_shell" "-e" "sh" "-c" "cliphist list | fzf --prompt='📋 Clipboard History: ' --height=40% --layout=reverse --border --margin=1 | cliphist decode | wl-copy"; }
+    Mod+V repeat=false { spawn "ghostty" "--class=com.mitchellh.ghostty.floating_shell" "-e" "sh" "-c" r#"
+        entry=$(cliphist list | fzf --prompt='📋 Clipboard History: ' --height=40% --layout=reverse --border --margin=1) || exit 0
+        printf '%s\n' "$entry" | cliphist decode | wl-copy
+    "#; }
 
     // 창 관리
     Mod+Q { close-window; }
@@ -122,17 +125,10 @@ binds {
     XF86MonBrightnessUp   { spawn "brightnessctl" "set" "5%+"; }
     XF86MonBrightnessDown { spawn "brightnessctl" "set" "5%-"; }
 
-    // 터치패드 토글 (Fn+F5)
-    // wev 확인 결과 Ctrl + Mod + XF86TouchpadToggle 조합으로 들어옴
-    XF86TouchpadToggle { spawn "sh" "-c" "~/.config/niri/toggle-touchpad.sh"; }
-    Mod+XF86TouchpadToggle { spawn "sh" "-c" "~/.config/niri/toggle-touchpad.sh"; }
-    Ctrl+Mod+XF86TouchpadToggle { spawn "sh" "-c" "~/.config/niri/toggle-touchpad.sh"; }
-    Mod+F5 { spawn "sh" "-c" "~/.config/niri/toggle-touchpad.sh"; }
-
     // 스크린샷
     Print { spawn "sh" "-c" "grim - | swappy -f -"; }
     Alt+Print { screenshot-window; }
-    Shift+Print { spawn "sh" "-c" "grim -g \"$(slurp)\" - | swappy -f -"; }
+    Shift+Print repeat=false { spawn "sh" "-c" r#"area=$(slurp) || exit 0; grim -g "$area" - | swappy -f -"#; }
 
     // 화면 녹화
     Mod+Ctrl+1 repeat=false hotkey-overlay-title="모든 모니터 녹화" { spawn "screen-record" "all"; }

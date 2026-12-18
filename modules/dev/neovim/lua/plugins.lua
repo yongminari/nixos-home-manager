@@ -20,7 +20,8 @@ if options.is_transparent then
       "SpellLocal", "SpellRare", "Folded", "FoldColumn", "Conceal"
     }
     for _, group in ipairs(groups) do
-      pcall(vim.api.nvim_set_hl, 0, group, { bg = "NONE", ctermbg = "NONE" })
+      -- Ayu의 글자색, 맞춤법 밑줄 등은 그대로 둡니다.
+      vim.api.nvim_set_hl(0, group, { bg = "NONE", ctermbg = "NONE", update = true })
     end
   end
   
@@ -185,17 +186,21 @@ end
 -- Treesitter Config
 safe_require("nvim-treesitter", function(ts)
   ts.setup()
-end)
 
-vim.api.nvim_create_autocmd("FileType", {
-  callback = function(args)
-    local lang = vim.treesitter.language.get_lang(vim.bo[args.buf].filetype)
-    if lang then
-      pcall(vim.treesitter.start, args.buf, lang)
-      vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
-    end
-  end,
-})
+  vim.api.nvim_create_autocmd("FileType", {
+    callback = function(args)
+      local lang = vim.treesitter.language.get_lang(vim.bo[args.buf].filetype)
+      if not lang or not pcall(vim.treesitter.start, args.buf, lang) then return end
+      -- 들여쓰기 쿼리가 없는 언어는 파일 형식별 기본 설정을 사용합니다.
+      if vim.treesitter.query.get(lang, "indents") then
+        vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+        -- 같은 버퍼에서 파일 형식이 바뀔 때 이전 들여쓰기 설정을 남기지 않습니다.
+        local undo = vim.b[args.buf].undo_indent
+        vim.b[args.buf].undo_indent = (undo and undo .. " | " or "") .. "setlocal indentexpr<"
+      end
+    end,
+  })
+end)
 
 -- [LSP Config (Neovim 0.11+ Modern Way)]
 local capabilities = {}
@@ -233,6 +238,7 @@ else
 end
 
 -- [LSP 단어 하이라이트 및 키매핑 설정]
+local highlight_group = vim.api.nvim_create_augroup('lsp_document_highlight', {})
 vim.api.nvim_create_autocmd('LspAttach', {
   callback = function(event)
     local client = vim.lsp.get_client_by_id(event.data.client_id)
@@ -246,19 +252,30 @@ vim.api.nvim_create_autocmd('LspAttach', {
     vim.keymap.set('n', '<leader>ca', vim.lsp.buf.code_action, { buffer = event.buf, desc = "Code Action" })
 
     -- [단어 하이라이트 설정]
-    if client and client:supports_method('textDocument/documentHighlight') then
-      local group = vim.api.nvim_create_augroup('lsp_document_highlight', { clear = false })
+    if client and client:supports_method('textDocument/documentHighlight', event.buf) then
+      -- document_highlight는 이 버퍼의 모든 지원 서버에 요청하므로 한 번만 등록합니다.
+      vim.api.nvim_clear_autocmds({ group = highlight_group, buffer = event.buf })
       vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
         buffer = event.buf,
-        group = group,
+        group = highlight_group,
         callback = vim.lsp.buf.document_highlight,
       })
       vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
         buffer = event.buf,
-        group = group,
+        group = highlight_group,
         callback = vim.lsp.buf.clear_references,
       })
     end
+  end,
+})
+
+vim.api.nvim_create_autocmd('LspDetach', {
+  callback = function(event)
+    for _, client in ipairs(vim.lsp.get_clients({ bufnr = event.buf, method = 'textDocument/documentHighlight' })) do
+      if client.id ~= event.data.client_id then return end
+    end
+    vim.api.nvim_clear_autocmds({ group = highlight_group, buffer = event.buf })
+    vim.api.nvim_buf_call(event.buf, vim.lsp.buf.clear_references)
   end,
 })
 

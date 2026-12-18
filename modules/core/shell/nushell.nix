@@ -1,5 +1,8 @@
 { ... }:
 
+let
+  isSsh = ''[SSH_CLIENT SSH_TTY SSH_CONNECTION] | any {|key| not ($env | get -o $key | is-empty) }'';
+in
 {
   programs.nushell = {
     enable = true;
@@ -21,19 +24,17 @@
     };
 
     envFile.text = ''
-      # [Nix & Home Manager Path Setup]
-      let hm_bin = ($env.HOME | path join ".local" "state" "nix" "profiles" "home-manager" "profile" "bin")
+      # 기존 PATH 순서를 유지하고 실제로 존재하는 Nix 경로만 보완합니다.
+      let hm_bin = ($env.HOME | path join ".local" "state" "nix" "profiles" "home-manager" "home-path" "bin")
 
       $env.PATH = (
         $env.PATH
         | split row (char esep)
-        | prepend "/nix/var/nix/profiles/default/bin"
-        | prepend "/run/current-system/sw/bin"
-        | prepend $hm_bin
+        | append ([$hm_bin "/run/current-system/sw/bin" "/nix/var/nix/profiles/default/bin"] | where {|dir| $dir | path exists })
         | uniq
       )
       # [Environment Detection]
-      let is_ssh = (not ($env | get -o SSH_CLIENT | is-empty)) or (not ($env | get -o SSH_TTY | is-empty))
+      let is_ssh = (${isSsh})
       # [SSH Starship 설정 연동]
       if ($is_ssh) {
         $env.STARSHIP_CONFIG = ($env.HOME | path join ".config" "starship-ssh.toml")
@@ -41,17 +42,12 @@
     '';
 
     extraConfig = ''
-      # [Carapace Completion Helper]
-      # 모든 명령어에 대해 강력한 자동완성 지원
-      let carapace_completer = { |spans| carapace $spans.0 nushell ...$spans | from json }
-      $env.config.completions.external.completer = $carapace_completer
-
       # [Welcome Message]
       ^welcome-msg
 
       # [SSH Wrapper]
       def --wrapped ssh [...args: string] {
-        let is_ssh = (not ($env | get -o SSH_CLIENT | is-empty)) or (not ($env | get -o SSH_TTY | is-empty))
+        let is_ssh = (${isSsh})
         let in_multiplexer = (not ($env | get -o ZELLIJ | is-empty)) or (not ($env | get -o TMUX | is-empty))
         let is_ghostty = ($env.TERM? == "xterm-ghostty") or ($env.TERM_PROGRAM? == "Ghostty")
         let is_kitty = ($env.TERM? == "xterm-kitty") or ($env.TERM_PROGRAM? == "kitty")
@@ -77,7 +73,7 @@
 
       # [Zellij Wrapper]
       def --wrapped zellij [...args] {
-        let is_ssh = (not ($env | get -o SSH_CLIENT | is-empty)) or (not ($env | get -o SSH_TTY | is-empty))
+        let is_ssh = (${isSsh})
         if $is_ssh {
           ^zellij --config ($env.HOME | path join ".config" "zellij" "remote.kdl") ...$args
         } else {

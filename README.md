@@ -177,8 +177,9 @@ adb -s "폰_일련번호" install -r app/build/outputs/apk/debug/app-debug.apk
 | **`Print`** | 전체 화면 캡처 및 편집 (**Swappy**) |
 
 ### 🛠️ Git TUI (GitUI)
-- **`Ctrl + h / l`**: 메인 탭 전환 (Home_env style)
-- 작업 트리 목록에서 **`Shift + U`**를 누르면 선택한 항목의 변경을 폐기하는 절차가 열립니다.
+- 기본 `Shift + Tab`과 `Tab` 대신 **`Ctrl + h`**로 이전 탭, **`Ctrl + l`**로 다음 탭에 이동합니다. Zellij 안에서는 **`1`~`5`**로 탭을 직접 선택할 수 있습니다. `Ctrl + h`를 GitUI에 전달하려면 `Ctrl + Shift + h`로 Zellij 잠금 모드를 켭니다. 같은 키로 잠금을 풉니다.
+- Stashes 탭에서 **`l`**(소문자 L)로 상세 내용을 봅니다. `Shift + S`는 선택한 커밋을 체크아웃하므로 주의하세요.
+- 작업 트리 목록에서 **`Shift + D`**를 누르면 선택한 항목의 변경을 폐기할지 묻습니다. Status 탭의 파일 목록에서 **`Shift + U`**는 마지막 커밋을 취소할지 묻습니다.
 - 스테이징 목록에서 선택한 항목을 해제하려면 **`Enter`**를 누릅니다.
 - **`?`**: 도움말 열기
 

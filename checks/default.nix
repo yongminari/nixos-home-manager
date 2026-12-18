@@ -2,6 +2,7 @@
 
 let
   lib = pkgs.lib;
+  common = self.homeConfigurations."${username}@${builtins.head hostNames}".config;
   niriCheck = hostName:
     let
       home = self.homeConfigurations."${username}@${hostName}";
@@ -12,6 +13,9 @@ let
     # Force standalone Home Manager evaluation as well as NixOS evaluation.
     builtins.seq home.activationPackage.drvPath (
       assert configText == integrated.xdg.configFile."niri/config.kdl".text;
+      assert home.config.xdg.configFile."niri/binds.kdl".text == integrated.xdg.configFile."niri/binds.kdl".text;
+      assert (lib.hasInfix "toggle-touchpad.sh" (configText + home.config.xdg.configFile."niri/binds.kdl".text))
+        == home.config.local.desktop.isLaptop;
       pkgs.runCommand "niri-config-${hostName}" {
         nativeBuildInputs = [ pkgs.niri ];
       } ''
@@ -75,9 +79,48 @@ builtins.listToAttrs (map (hostName: {
     touch "$out"
   '';
 
+  zellij-noctalia = pkgs.runCommand "zellij-noctalia-configs" {} ''
+    export HOME="$TMPDIR/home"
+    mkdir -p "$HOME"
+    ${lib.concatMapStringsSep "\n" (hostName:
+      let
+        cfg = self.homeConfigurations."${username}@${hostName}".config;
+        files = cfg.xdg.configFile;
+      in ''
+        echo "Checking ${hostName}"
+        ${cfg.programs.noctalia.package}/bin/noctalia config validate ${files."noctalia/config.toml".source}
+        for file in ${files."zellij/config.kdl".source} ${files."zellij/remote.kdl".source}; do
+          ${cfg.programs.zellij.package}/bin/zellij --config "$file" setup --check
+        done
+      '') hostNames}
+    touch "$out"
+  '';
+
+  shell-ssh = pkgs.runCommand "shell-ssh" {
+    nativeBuildInputs = with pkgs; [ bash zsh nushell carapace git ncurses ];
+    shellCommon = ../modules/core/shell/shell-common.sh;
+    nuEnv = pkgs.writeText "env.nu" common.programs.nushell.envFile.text;
+    nuConfig = common.home.file."${common.xdg.configHome}/nushell/config.nu".source;
+  } ''
+    bash ${./shell-ssh.sh}
+    touch "$out"
+  '';
+
+  neovim = pkgs.runCommand "neovim-config" {
+    nativeBuildInputs = [ common.programs.neovim.finalPackage pkgs.nil pkgs.git ];
+  } ''
+    export HOME="$TMPDIR/home" TERM=xterm-256color
+    mkdir -p "$HOME/.config/nvim" "$HOME/.local/share/nvim/site/pack"
+    ln -s ${common.xdg.configFile."nvim/init.lua".source} "$HOME/.config/nvim/init.lua"
+    ln -s ${../modules/dev/neovim/lua} "$HOME/.config/nvim/lua"
+    ln -s ${common.home.file."${common.xdg.dataHome}/nvim/site/pack/hm".source} "$HOME/.local/share/nvim/site/pack/hm"
+    nvim --headless -i NONE -c 'luafile ${./neovim.lua}' -c 'qa!'
+    touch "$out"
+  '';
+
   starship-profile-switch = pkgs.runCommand "starship-profile-switch" {
     nativeBuildInputs = [ pkgs.bash pkgs.zsh pkgs.nushell ];
-    starshipPackage = self.homeConfigurations."${username}@${builtins.head hostNames}".config.programs.starship.package;
+    starshipPackage = common.programs.starship.package;
     originalStarship = pkgs.starship;
   } ''
     bash ${./starship-profile-switch.sh}

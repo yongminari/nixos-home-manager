@@ -1,14 +1,11 @@
-{ config, pkgs, lib, ... }:
+{ pkgs, ... }:
 
 let
   welcomeScript = pkgs.writeShellScriptBin "welcome-msg" ''
     LOLCAT="${pkgs.lolcat}/bin/lolcat"
 
-    # 현재 실제 작동 중인 쉘 이름을 가져오는 가장 확실한 방법
-    # 스크립트를 실행한 부모 프로세스(쉘)의 이름을 찾습니다.
-    current_shell=$(ps -p $PPID -o comm= | sed 's/^-//')
-
-    if [[ -n "$ZELLIJ" ]] || [[ -n "$SSH_CLIENT" ]]; then
+    if [[ -n "$ZELLIJ" || -n "$SSH_CLIENT" || -n "$SSH_TTY" || -n "$SSH_CONNECTION" ]]; then
+      current_shell=$(ps -p "$PPID" -o comm= | sed 's/^-//')
       printf "\e[?7l"
       
       os_name="Linux"
@@ -66,19 +63,21 @@ let
     printf "  \033[1;32mSuper + Enter\033[0m       Launch Kitty\n"
     printf "  \033[1;32mSuper + Space\033[0m       Launch Application Menu\n"
     printf "  \033[1;32mSuper + Q\033[0m           Close Window\n"
-    printf "  \033[1;32mSuper + F\033[0m           Toggle Fullscreen\n\n"
+    printf "  \033[1;32mSuper + F\033[0m           Maximize Column\n"
+    printf "  \033[1;32mSuper + Shift + F\033[0m   Toggle Fullscreen\n\n"
 
     printf "  \033[1;35m🪟 [Layout & Navigation]\033[0m\n"
     printf "  \033[1;32mSuper + h/j/k/l\033[0m     Move Focus (Vim Style)\n"
     printf "  \033[1;32mSuper + Shift + hjkl\033[0m Move Window\n"
-    printf "  \033[1;32mSuper + [ / ]\033[0m       Change Window Width\n"
+    printf "  \033[1;32mSuper + [ / ]\033[0m       Consume or Expel Window\n"
+    printf "  \033[1;32mSuper + - / =\033[0m       Change Window Width\n"
     printf "  \033[1;32mSuper + R\033[0m           Switch to Preset Width\n"
     printf "  \033[1;32mSuper + 1~9\033[0m         Go to Workspace\n\n"
 
     printf "  \033[1;35m📸 [Utilities]\033[0m\n"
     printf "  \033[1;32mPrint\033[0m               Full Screenshot\n"
-    printf "  \033[1;32mSuper + Shift + S\033[0m   Area Screenshot\n"
-    printf "  \033[1;32mSuper + Shift + Q\033[0m   Quit Niri\n\n" | ${pkgs.lolcat}/bin/lolcat
+    printf "  \033[1;32mShift + Print\033[0m       Area Screenshot\n"
+    printf "  \033[1;32mSuper + Shift + E\033[0m   Open Logout Menu\n\n" | ${pkgs.lolcat}/bin/lolcat
   '';
 
   yaziCheatScript = pkgs.writeShellScriptBin "yazi-cheat" ''

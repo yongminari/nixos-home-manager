@@ -44,7 +44,7 @@
       zstyle ':completion:*' group-name ""
 
       # [SSH/Zellij Specific Fixes]
-      if [[ -n "$SSH_CLIENT" || -n "$SSH_TTY" ]]; then
+      if is_ssh; then
         bindkey "^?" backward-delete-char
         bindkey "^H" backward-delete-char
       fi

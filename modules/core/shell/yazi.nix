@@ -5,6 +5,10 @@ let
     name = "yazi-copy-files";
     runtimeInputs = [ pkgs.python3 pkgs.wl-clipboard ];
     text = ''
+      # Wayland가 없는 SSH·TTY에서는 뒤이어 실행되는 Yazi 내부 yank만 사용합니다.
+      if [[ -z "''${WAYLAND_DISPLAY:-}" ]]; then
+        exit 0
+      fi
       python3 -c 'import pathlib, sys; sys.stdout.write("".join(pathlib.Path(p).absolute().as_uri() + "\r\n" for p in sys.argv[1:]))' "$@" |
         wl-copy --type text/uri-list
     '';

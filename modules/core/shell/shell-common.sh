@@ -8,8 +8,11 @@ function is_vscode() { [[ "$TERM_PROGRAM" == "vscode" || -n "$VSCODE_IPC_HOOK_CL
 # [SSH Terminfo Fallback]
 # SSH 접속 시 xterm-ghostty 정보를 모를 경우 xterm-256color로 fallback
 if is_ssh; then
-  # ~/.terminfo 경로를 우선 확인하도록 설정
-  export TERMINFO_DIRS="$HOME/.terminfo:/usr/share/terminfo"
+  # SSH가 설치한 항목을 우선하되 NixOS 프로필의 terminfo 검색 경로도 유지합니다.
+  case ":${TERMINFO_DIRS:-}:" in
+    *":$HOME/.terminfo:"*) ;;
+    *) export TERMINFO_DIRS="$HOME/.terminfo:${TERMINFO_DIRS:-/usr/share/terminfo}" ;;
+  esac
   
   if [[ "$TERM" == "xterm-ghostty" ]]; then
     # 시스템이 xterm-ghostty를 모르면 xterm-256color로 fallback
