@@ -43,6 +43,8 @@ builtins.listToAttrs (map (hostName: {
   name = "niri-${hostName}";
   value = niriCheck hostName;
 }) hostNames) // {
+  android = import ./android.nix { inherit self pkgs hostNames username; };
+
   hypridle-brightness = pkgs.runCommand "hypridle-brightness" {
     nativeBuildInputs = [ pkgs.python3 pkgs.bash pkgs.util-linux pkgs.shellcheck ];
   } ''

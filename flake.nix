@@ -83,6 +83,22 @@
           modules = [ ./home.nix (./hosts + "/${hostName}/home.nix") ];
         };
     in {
+      # 앱 저장소에 복사한 뒤에는 앱 자체 flake.lock으로 빌드 환경을 관리합니다.
+      templates.android = {
+        path = ./templates/android;
+        description = "Android SDK and optional NDK development shell for x86_64-linux";
+      };
+
+      # 아직 Flake가 없는 앱에서도 같은 환경으로 빌드할 수 있습니다.
+      devShells.${system} =
+        let
+          androidShell = import ./templates/android/android-shell.nix;
+          pkgs = self.nixosConfigurations.${builtins.head hostNames}.pkgs;
+        in {
+          android = androidShell { inherit pkgs; };
+          android-ndk = androidShell { inherit pkgs; withNdk = true; };
+        };
+
       checks.${system} = import ./checks {
         inherit self hostNames username;
         pkgs = self.nixosConfigurations.${builtins.head hostNames}.pkgs;

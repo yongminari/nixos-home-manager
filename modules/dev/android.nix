@@ -1,23 +1,39 @@
 { pkgs, ... }:
 
 let
+  # 이 API는 공통 테스트 기기용입니다. 앱의 compileSdk와 빌드 도구는 프로젝트에서 정합니다.
   api = "36";
-  sdk = (pkgs.androidenv.composeAndroidPackages {
+  device = pkgs.androidenv.composeAndroidPackages {
     platformVersions = [ api ];
-    buildToolsVersions = [ "35.0.0" "36.0.0" ];
+    toolsVersion = null; # 구형 SDK Tools 대신 cmdline-tools를 사용합니다.
+    buildToolsVersions = [ ];
     includeCmake = false;
+    includeNDK = false;
     includeEmulator = true;
     includeSystemImages = true;
     systemImageTypes = [ "google_apis" ];
     abiVersions = [ "x86_64" ];
-  }).androidsdk;
+  };
+
+  # 앱 devShell 안에서도 가상 기기는 공통 이미지와 cmdline-tools의 Java를 사용합니다.
+  deviceTools = pkgs.runCommand "android-device-tools" {
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+  } ''
+    mkdir -p "$out/bin"
+    for tool in emulator avdmanager; do
+      makeWrapper "${device.androidsdk}/bin/$tool" "$out/bin/$tool" \
+        --set ANDROID_HOME "${device.androidsdk}/libexec/android-sdk" \
+        --unset ANDROID_SDK_ROOT \
+        --unset JAVA_HOME \
+        --prefix PATH : "${pkgs.which}/bin"
+    done
+  '';
+
   # SDK는 읽기 전용으로 공유하고 가상 기기 데이터는 사용자 홈에 보관합니다.
   avd = pkgs.writeShellApplication {
     name = "android-avd";
-    runtimeInputs = [ sdk pkgs.jdk21 ];
+    runtimeInputs = [ deviceTools device.platform-tools pkgs.gnugrep ];
     text = ''
-      export ANDROID_HOME="${sdk}/libexec/android-sdk"
-      export JAVA_HOME="${pkgs.jdk21.home}"
       name="android-api-${api}"
       if ! emulator -list-avds | grep -Fxq "$name"; then
         avdmanager create avd --name "$name" --device pixel_6 \
@@ -29,9 +45,5 @@ let
   };
 in
 {
-  home.packages = [ pkgs.jdk21 sdk avd ];
-  home.sessionVariables = {
-    ANDROID_HOME = "${sdk}/libexec/android-sdk";
-    JAVA_HOME = pkgs.jdk21.home;
-  };
+  home.packages = [ device.platform-tools deviceTools avd ];
 }

@@ -45,6 +45,7 @@ nixos-home-manager/
 │   ├── dev/               # 개발 도구와 Neovim
 │   ├── hardware/          # 장치별 하드웨어 모듈
 │   └── services/          # Noctalia, WireGuard, 호스트별 서비스
+├── templates/android/     # 앱 저장소에 복사할 Android 개발 환경
 ├── checks/                # 생성된 설정·초기화·셸 스크립트 검증
 ├── scripts/               # 사용자 도구 업데이트 및 초기화 스크립트
 └── docs/                  # 운영 및 장치별 참고 문서
@@ -127,28 +128,18 @@ cd ~/Workspace/nx_ws
 
 Nixpkgs의 Distrobox 패키지는 `/nix`도 자동으로 마운트하므로 Home Manager가 제공하는 Zsh, Bash, Nushell, Starship, Zellij, Neovim 설정을 호스트와 동일하게 사용합니다. 별도의 컨테이너용 셸 프로필이나 컨테이너 이름별 설정은 관리하지 않습니다.
 
-### 4. Android 개발 및 AI 테스트
+### 4. Android 기기와 앱 빌드
 
-두 호스트에서 `hms` 적용 후 다시 로그인합니다. [공통 모듈](modules/dev/android.nix)이 JDK 21, Android SDK 36, Build Tools 35.0.0·36.0.0, ADB와 Google APIs x86_64 이미지를 제공합니다. SDK는 읽기 전용입니다. 프로젝트의 `compileSdk`나 Build Tools 요구 사항이 다르면 모듈에서 조정합니다. Gradle은 앱 저장소에 포함된 `./gradlew`를 사용합니다.
+[공통 모듈](modules/dev/android.nix)은 두 PC의 ADB, Fastboot, 에뮬레이터와 API 36 가상 기기를 관리합니다. 앱의 JDK, SDK, Build Tools, NDK와 CMake는 [프로젝트 템플릿](templates/android)에서 정합니다.
 
-1. 실물 폰의 USB·무선 ADB 연결을 해제합니다. 한 터미널에서 `android-avd`를 실행해 둡니다. 첫 실행 시 가상 기기를 생성하고 이후에는 데이터를 재사용합니다.
-2. 다른 터미널에서 앱 저장소로 이동해 테스트합니다. `adb devices`에 `emulator-5554`만 있고 부팅 상태가 `1`이면 기기 테스트를 실행합니다. `connectedDebugAndroidTest`는 연결된 여러 기기에서 실행될 수 있습니다.
-
-```bash
-./gradlew testDebugUnitTest
-adb devices
-adb -s emulator-5554 shell getprop sys.boot_completed
-./gradlew connectedDebugAndroidTest
-adb -s emulator-5554 exec-out screencap -p > screen.png
-adb -s emulator-5554 emu kill
-```
-
-실물 폰에 설치할 때는 USB 디버깅을 허용한 뒤 `adb devices`에서 일련번호를 확인합니다. 아래 예시는 기본 app 모듈 기준입니다.
+기존 앱 폴더에서도 다음 명령으로 빌드 환경에 들어갈 수 있습니다. 둘 중 하나를 선택합니다.
 
 ```bash
-./gradlew :app:assembleDebug
-adb -s "폰_일련번호" install -r app/build/outputs/apk/debug/app-debug.apk
+nix develop ~/nixos-home-manager#android       # Java·Kotlin
+nix develop ~/nixos-home-manager#android-ndk   # C/C++ 포함
 ```
+
+[Android 개발 가이드](docs/android.md)에 프로젝트별 버전 고정, 폴더 이동 시 자동 전환, 기존 전역 설정에서 이전하는 방법과 기기 테스트 절차가 있습니다.
 
 ---
 
