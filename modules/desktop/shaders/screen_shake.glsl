@@ -1,7 +1,7 @@
 // Apply last so text, background and cursor effects move together.
 // Cursor movement is a typing proxy; navigation and output can also trigger it.
 const float SHAKE_DURATION = 0.18;
-const float SHAKE_PIXELS = 2.0;
+const float SHAKE_PIXELS = 3.0;
 
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     vec2 uv = fragCoord / iResolution.xy;

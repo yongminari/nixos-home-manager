@@ -3,7 +3,7 @@ import kitty_custom_shader_types;
 
 // Match ../screen_shake.glsl; run in a separate, final group to sample all effects.
 static const float SHAKE_DURATION = 0.18;
-static const float SHAKE_PIXELS = 2.0;
+static const float SHAKE_PIXELS = 3.0;
 
 public float4 fragment_main(float4 color, KittyTextures t, KittyCustomShaderData d) {
     if (d.cursor_trail_state == 0.0 || d.cursor_color.a <= 0.0) return color;

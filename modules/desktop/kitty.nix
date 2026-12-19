@@ -21,6 +21,8 @@
 
       # Ghostty GLSL을 Slang으로 포팅한 배경·스플래터·커서 물결·잔상·화면 흔들림 효과.
       custom_shaders = "ghostty-effects";
+      # 120Hz 화면에서 셰이더의 8ms 갱신 간격을 허용합니다.
+      repaint_delay = 8;
       
       # 커서 흔적 효과 (Cursor Trail)
       cursor_trail = 1;

@@ -4,7 +4,7 @@ textures a persist
 startgroup
     animation_start os-window-focus-in | user-activity
     animation_stop os-window-focus-out
-    animation_step 16
+    animation_step 8
     shaders hexglitch-background
 endgroup
 
@@ -13,7 +13,7 @@ endgroup
 startgroup
     animation_start cursor-trail-move
     animation_stop cursor-trail-stop | os-window-focus-out
-    animation_step 16
+    animation_step 8
     shaders ripple-cursor cursor-tail
 endgroup
 
@@ -24,7 +24,7 @@ endgroup
 startgroup
     animation_start cursor-trail-move
     animation_stop 2000 | os-window-focus-out | window-focus-out | tab-change
-    animation_step 16
+    animation_step 8
     output_texture a
     shaders splatter-state
 endgroup
@@ -32,7 +32,7 @@ endgroup
 startgroup
     animation_start cursor-trail-move
     animation_stop 2000 | os-window-focus-out | window-focus-out | tab-change
-    animation_step 16
+    animation_step 8
     output_texture persist
     shaders splatter-store
 endgroup
@@ -40,7 +40,7 @@ endgroup
 startgroup
     animation_start cursor-trail-move
     animation_stop 2000 | os-window-focus-out | window-focus-out | tab-change
-    animation_step 16
+    animation_step 8
     shaders cursor-splatter
 endgroup
 
@@ -48,6 +48,6 @@ endgroup
 startgroup
     animation_start cursor-trail-move
     animation_stop 180 | cursor-trail-stop | os-window-focus-out | window-focus-out | tab-change
-    animation_step 16
+    animation_step 8
     shaders screen-shake
 endgroup
