@@ -1,6 +1,53 @@
-{ config, pkgs, inputs, ... }:
+{ config, lib, pkgs, inputs, ... }:
+
+let
+  idleFile = "${config.xdg.configHome}/ghostty/hypridle-shaders.conf";
+  # 출력이 계속되어도 배경을 다시 계산하지 않도록 활성 목록에서 배경만 제외합니다.
+  idleConfig = pkgs.writeText "ghostty-idle-shaders.conf" ''
+    custom-shader-animation = false
+    custom-shader =
+    ${lib.concatMapStringsSep "\n" (path: "custom-shader = ${path}")
+      (builtins.filter (path: !(lib.hasSuffix "/hexglitch_background.glsl" path))
+        config.programs.ghostty.settings.custom-shader)}
+  '';
+  switchShaders = pkgs.writeShellApplication {
+    name = "ghostty-idle-shaders";
+    runtimeInputs = with pkgs; [ coreutils procps util-linux ];
+    text = ''
+      file=${lib.escapeShellArg idleFile}
+      exec 9>"$XDG_RUNTIME_DIR/ghostty-idle-shaders.lock"
+      flock 9
+      case "$1" in
+        idle) ln -sT ${idleConfig} "$file" ;;
+        resume)
+          [[ -L "$file" ]] || exit 0
+          unlink "$file"
+          ;;
+        *) exit 2 ;;
+      esac
+
+      # GTK의 설정 재로드 핸들러가 준비된 현재 사용자의 Ghostty만 대상으로 합니다.
+      pkill --signal USR2 --require-handler -u "$UID" -x 'ghostty|\.ghostty-wrappe' || [[ $? == 1 ]]
+    '';
+  };
+  shaderCommand = "${switchShaders}/bin/ghostty-idle-shaders";
+in
 
 {
+  services.hypridle.settings.listener = lib.mkBefore [
+    {
+      timeout = 300;
+      on-timeout = "${shaderCommand} idle";
+      on-resume = "${shaderCommand} resume";
+    }
+  ];
+
+  # 유휴 중 서비스가 재시작되어도 절전 설정이 남지 않도록 합니다.
+  systemd.user.services.hypridle.Service = {
+    ExecStartPre = [ "-${shaderCommand} resume" ];
+    ExecStopPost = [ "-${shaderCommand} resume" ];
+  };
+
   programs.ghostty = {
     enable = true;
     # [셸 통합 활성화] - 새 탭 작업 디렉토리 유지 등의 기능을 위해 활성화
@@ -61,6 +108,7 @@
       # [Shader Animation Performance Tune]
       # 포커스된 창에서는 입력이 없어도 배경과 발광 애니메이션을 계속 재생합니다.
       custom-shader-animation = true;
+      config-file = "?${idleFile}";
 
       # [Shell Integration]
       shell-integration = "detect";

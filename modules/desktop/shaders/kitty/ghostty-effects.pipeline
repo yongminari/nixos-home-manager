@@ -1,9 +1,9 @@
 textures a persist
 
-# Keep the background moving while focused, as in the Ghostty configuration.
+# Restart the five-minute background timer on user activity, not terminal output.
 startgroup
     animation_start os-window-focus-in | user-activity
-    animation_stop os-window-focus-out
+    animation_stop 300000 | os-window-focus-out
     animation_step 8
     shaders hexglitch-background
 endgroup
