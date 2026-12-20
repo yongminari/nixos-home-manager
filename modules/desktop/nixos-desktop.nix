@@ -112,6 +112,28 @@
     };
   };
 
+  # Codex Voice처럼 ALSA를 내장한 프로그램은 /usr/share에서 설정을 찾고
+  # NixOS의 49-pipewire-modules.conf에 있는 libs.native 문법을 읽지 못합니다.
+  # 이 경로에서만 자동 로딩을 끄고 표준 lib 문법으로 PipeWire를 연결합니다.
+  environment.etc."alsa-compat/alsa.conf".text =
+    let
+      pipewire = config.services.pipewire.package;
+      modules = "${pipewire}/lib/alsa-lib";
+      configs = "${pipewire}/share/alsa/alsa.conf.d";
+    in
+    ''
+      <${pkgs.alsa-lib}/share/alsa/alsa.conf>
+      !@hooks []
+      pcm_type.pipewire.lib "${modules}/libasound_module_pcm_pipewire.so"
+      ctl_type.pipewire.lib "${modules}/libasound_module_ctl_pipewire.so"
+      <${configs}/50-pipewire.conf>
+      <${configs}/99-pipewire-default.conf>
+    '';
+
+  systemd.tmpfiles.rules = [
+    "L /usr/share/alsa/alsa.conf - - - - /etc/alsa-compat/alsa.conf"
+  ];
+
   services.upower.enable = true;
   hardware.bluetooth.enable = true;
   services.printing.enable = true;
