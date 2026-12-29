@@ -1,21 +1,6 @@
-{ lib, pkgs, ... }:
+{ pkgs, ... }:
 
-let
-  # cmake-format 0.6.13의 wheel은 cmakelang이라는 이름으로 배포됩니다.
-  server = pkgs.cmake-language-server;
-  needsCmakeFormatFix = lib.any (pkg: (pkg.pname or "") == "cmake-format")
-    (server.nativeBuildInputs or []);
-  cmakeServer = if needsCmakeFormatFix then
-    server.override {
-      cmake-format = pkgs.cmake-format.overridePythonAttrs { pname = "cmakelang"; };
-    }
-  else
-    server;
-in
 {
-  warnings = lib.optional (!needsCmakeFormatFix)
-    "cmake-language-server가 기존 cmake-format 테스트 의존성을 사용하지 않아 임시 패치를 건너뜁니다. modules/dev/dev-tools.nix에서 패치와 경고를 제거하고 pkgs.cmake-language-server를 사용하세요.";
-
   home.packages = with pkgs; [
     # [검색 및 파일 제어 도구]
     gh              # GitHub CLI
@@ -34,7 +19,7 @@ in
     yaml-language-server # YAML LSP
     taplo         # TOML LSP
     vscode-langservers-extracted # JSON, HTML, CSS LSP
-    cmakeServer   # CMake LSP
+    cmake-language-server # CMake LSP
     autotools-language-server # Makefile, autotools LSP
 
     # [현대적 대체 도구]
