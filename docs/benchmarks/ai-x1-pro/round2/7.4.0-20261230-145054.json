@@ -1,0 +1,273 @@
+{
+  "kernel": "7.4.0",
+  "date": "2026-12-30T14:50:54.968195+09:00",
+  "tools": {
+    "hackbench": "srg59ifsj22xwa6d8w701c430ggspvfl-rt-tests-2.11",
+    "stress-ng": "231farf09bb81qjjgk30409lzfdak6j9-stress-ng-0.22.03",
+    "fio": "226lnyd2hn1mgh1r4qr46ywd89dj2gq4-fio-3.42",
+    "iperf3": "ws4dy0pr8v5jm2dwa4g08pgxawqhljn5-iperf-3.21",
+    "zstd": "9h0z4i7nc4vqzd70mxlb10l8ax4l444c-zstd-1.6.0-bin"
+  },
+  "system": "12jmnsx4svmqxzbapjbl5r3pz7msawx7-nixos-system-ai-x1-pro-27.05.20261228.c4761e9",
+  "governor": "performance",
+  "epp": "performance",
+  "load": [
+    0.90576171875,
+    0.42578125,
+    0.16357421875
+  ],
+  "samples": [
+    {
+      "round": 0,
+      "test": "hackbench",
+      "value": 1.633,
+      "end_c": 64.5,
+      "end_mean_mhz": 3864.7
+    },
+    {
+      "round": 0,
+      "test": "cpu",
+      "value": 46463.64,
+      "end_c": 71.625,
+      "end_mean_mhz": 3754.8
+    },
+    {
+      "round": 0,
+      "test": "vm",
+      "value": 15969.06,
+      "end_c": 76.25,
+      "end_mean_mhz": 2104.6
+    },
+    {
+      "round": 0,
+      "test": "read",
+      "value": 359527.736132,
+      "end_c": 63.125,
+      "end_mean_mhz": 1429.6
+    },
+    {
+      "round": 0,
+      "test": "tcp",
+      "value": 118.04554030067813,
+      "end_c": 70.5,
+      "end_mean_mhz": 1795.4
+    },
+    {
+      "round": 0,
+      "test": "zstd",
+      "value": 403.3,
+      "end_c": 75.125,
+      "end_mean_mhz": 1785.2
+    },
+    {
+      "round": 1,
+      "test": "hackbench",
+      "value": 6.527,
+      "end_c": 73.5,
+      "end_mean_mhz": 3910.9
+    },
+    {
+      "round": 1,
+      "test": "cpu",
+      "value": 46318.09,
+      "end_c": 75.75,
+      "end_mean_mhz": 3706.3
+    },
+    {
+      "round": 1,
+      "test": "vm",
+      "value": 16584.09,
+      "end_c": 81.625,
+      "end_mean_mhz": 2360.5
+    },
+    {
+      "round": 1,
+      "test": "read",
+      "value": 359091.318114,
+      "end_c": 62.25,
+      "end_mean_mhz": 1257.6
+    },
+    {
+      "round": 1,
+      "test": "tcp",
+      "value": 113.44829766288645,
+      "end_c": 74.25,
+      "end_mean_mhz": 1755.5
+    },
+    {
+      "round": 1,
+      "test": "zstd",
+      "value": 405.5,
+      "end_c": 78.375,
+      "end_mean_mhz": 1816.9
+    },
+    {
+      "round": 2,
+      "test": "hackbench",
+      "value": 6.502,
+      "end_c": 74.5,
+      "end_mean_mhz": 3854.4
+    },
+    {
+      "round": 2,
+      "test": "cpu",
+      "value": 46244.09,
+      "end_c": 76.625,
+      "end_mean_mhz": 3698.1
+    },
+    {
+      "round": 2,
+      "test": "vm",
+      "value": 15945.01,
+      "end_c": 82.0,
+      "end_mean_mhz": 2260.6
+    },
+    {
+      "round": 2,
+      "test": "read",
+      "value": 359974.837527,
+      "end_c": 62.0,
+      "end_mean_mhz": 1474.6
+    },
+    {
+      "round": 2,
+      "test": "tcp",
+      "value": 118.06864227851295,
+      "end_c": 75.25,
+      "end_mean_mhz": 1949.2
+    },
+    {
+      "round": 2,
+      "test": "zstd",
+      "value": 416.7,
+      "end_c": 78.625,
+      "end_mean_mhz": 1790.0
+    },
+    {
+      "round": 3,
+      "test": "hackbench",
+      "value": 6.527,
+      "end_c": 75.25,
+      "end_mean_mhz": 3813.2
+    },
+    {
+      "round": 3,
+      "test": "cpu",
+      "value": 46402.64,
+      "end_c": 77.25,
+      "end_mean_mhz": 3705.2
+    },
+    {
+      "round": 3,
+      "test": "vm",
+      "value": 16121.43,
+      "end_c": 81.625,
+      "end_mean_mhz": 2295.4
+    },
+    {
+      "round": 3,
+      "test": "read",
+      "value": 360183.302783,
+      "end_c": 62.875,
+      "end_mean_mhz": 1350.3
+    },
+    {
+      "round": 3,
+      "test": "tcp",
+      "value": 118.96315371291435,
+      "end_c": 76.0,
+      "end_mean_mhz": 1645.7
+    },
+    {
+      "round": 3,
+      "test": "zstd",
+      "value": 411.6,
+      "end_c": 79.25,
+      "end_mean_mhz": 1541.4
+    },
+    {
+      "round": 4,
+      "test": "hackbench",
+      "value": 6.493,
+      "end_c": 75.375,
+      "end_mean_mhz": 3890.6
+    },
+    {
+      "round": 4,
+      "test": "cpu",
+      "value": 46368.43,
+      "end_c": 77.5,
+      "end_mean_mhz": 3705.5
+    },
+    {
+      "round": 4,
+      "test": "vm",
+      "value": 15915.72,
+      "end_c": 82.375,
+      "end_mean_mhz": 2532.5
+    },
+    {
+      "round": 4,
+      "test": "read",
+      "value": 361089.318447,
+      "end_c": 62.75,
+      "end_mean_mhz": 1203.1
+    },
+    {
+      "round": 4,
+      "test": "tcp",
+      "value": 120.52501302780438,
+      "end_c": 77.125,
+      "end_mean_mhz": 2440.8
+    },
+    {
+      "round": 4,
+      "test": "zstd",
+      "value": 411.7,
+      "end_c": 78.25,
+      "end_mean_mhz": 2151.9
+    },
+    {
+      "round": 5,
+      "test": "hackbench",
+      "value": 6.513,
+      "end_c": 75.375,
+      "end_mean_mhz": 3907.0
+    },
+    {
+      "round": 5,
+      "test": "cpu",
+      "value": 46336.71,
+      "end_c": 77.75,
+      "end_mean_mhz": 3703.4
+    },
+    {
+      "round": 5,
+      "test": "vm",
+      "value": 16190.59,
+      "end_c": 82.125,
+      "end_mean_mhz": 2309.2
+    },
+    {
+      "round": 5,
+      "test": "read",
+      "value": 360893.684386,
+      "end_c": 63.5,
+      "end_mean_mhz": 1673.5
+    },
+    {
+      "round": 5,
+      "test": "tcp",
+      "value": 117.17780561781353,
+      "end_c": 77.0,
+      "end_mean_mhz": 1660.4
+    },
+    {
+      "round": 5,
+      "test": "zstd",
+      "value": 413.1,
+      "end_c": 79.5,
+      "end_mean_mhz": 1726.1
+    }
+  ]
+}
